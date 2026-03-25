@@ -1,0 +1,20 @@
+{
+  "id": "promo-banner-block",
+  "name": "Promo Banner Block",
+  "description": "Simple promotional banner block",
+  "version": "1.0.0",
+  "entry": "index.js",
+  "capabilities": ["block-provider"],
+  "requestedPermissions": {
+    "externalHosts": [],
+    "data": ["read:pages", "write:pages"]
+  },
+  "blockMetadata": {
+    "type": "hero",
+    "category": "layout",
+    "icon": "sparkles"
+  },
+  "author": {
+    "name": "Stackify"
+  }
+}
