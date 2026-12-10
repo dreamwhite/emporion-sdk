@@ -1,0 +1,391 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://emporion.dev/schemas/plugin-manifest.v1.schema.json",
+  "title": "Emporion Plugin Manifest v1",
+  "oneOf": [
+    { "$ref": "#/definitions/blockProvider" },
+    { "$ref": "#/definitions/catalogFieldProvider" }
+  ],
+  "definitions": {
+    "semver": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$"
+    },
+    "extensions": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z0-9][a-z0-9-]*(?:\\.[a-z0-9][a-z0-9-]*)+$"
+      }
+    },
+    "permissions": {
+      "type": "object",
+      "required": ["externalHosts", "data"],
+      "properties": {
+        "externalHosts": {
+          "type": "array",
+          "maxItems": 0
+        },
+        "data": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": ["read:catalog.categories", "read:catalog.products"]
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "schemaProperty": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": ["string", "number", "integer", "boolean", "array", "object", "null"]
+        },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "default": {},
+        "enum": { "type": "array" },
+        "format": { "type": "string" },
+        "pattern": { "type": "string" },
+        "minimum": { "type": "number" },
+        "maximum": { "type": "number" },
+        "minLength": { "type": "integer", "minimum": 0 },
+        "maxLength": { "type": "integer", "minimum": 0 },
+        "minItems": { "type": "integer", "minimum": 0 },
+        "maxItems": { "type": "integer", "minimum": 0 },
+        "properties": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/definitions/schemaProperty" }
+        },
+        "required": {
+          "type": "array",
+          "items": { "type": "string" },
+          "uniqueItems": true
+        },
+        "items": { "$ref": "#/definitions/schemaProperty" },
+        "additionalProperties": { "type": "boolean" },
+        "x-builder": {
+          "type": "object",
+          "required": ["fieldType"],
+          "properties": {
+            "fieldType": {
+              "enum": [
+                "text", "textarea", "number", "boolean", "select", "multi-select",
+                "color", "icon-picker", "media-picker", "category-picker",
+                "product-picker", "repeater", "rich-text"
+              ]
+            },
+            "multiple": { "type": "boolean" },
+            "visibleWhen": {
+              "type": "object",
+              "required": ["field"],
+              "properties": {
+                "field": { "type": "string", "minLength": 1 },
+                "equals": {},
+                "notEquals": {},
+                "in": { "type": "array" }
+              },
+              "additionalProperties": false
+            },
+            "picker": {
+              "type": "object",
+              "properties": {
+                "resource": { "enum": ["categories", "products", "media", "icons"] },
+                "allowSearch": { "type": "boolean" },
+                "allowClear": { "type": "boolean" }
+              },
+              "additionalProperties": false
+            },
+            "repeater": {
+              "type": "object",
+              "properties": {
+                "itemLabelField": { "type": "string" },
+                "addLabel": { "type": "string" },
+                "minItems": { "type": "integer", "minimum": 0 },
+                "maxItems": { "type": "integer", "minimum": 0 }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "configSchema": {
+      "allOf": [
+        { "$ref": "#/definitions/schemaProperty" },
+        {
+          "type": "object",
+          "required": ["type", "properties"],
+          "properties": {
+            "type": { "const": "object" },
+            "properties": { "type": "object" }
+          }
+        }
+      ]
+    },
+    "categoryRequirement": {
+      "type": "object",
+      "required": ["idsProp"],
+      "properties": {
+        "idsProp": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "productRequirement": {
+      "type": "object",
+      "required": ["sourceProp", "manual", "automatic"],
+      "properties": {
+        "sourceProp": { "type": "string", "minLength": 1 },
+        "manual": {
+          "type": "object",
+          "required": ["idsProp"],
+          "properties": {
+            "idsProp": { "type": "string", "minLength": 1 }
+          },
+          "additionalProperties": false
+        },
+        "automatic": {
+          "type": "object",
+          "required": ["limitProp", "sortBy", "sortOrder"],
+          "properties": {
+            "limitProp": { "type": "string", "minLength": 1 },
+            "sortBy": { "enum": ["createdAt", "updatedAt", "name", "price", "quantity"] },
+            "sortOrder": { "enum": ["asc", "desc"] }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "blockMetadata": {
+      "type": "object",
+      "required": [
+        "type", "category", "runtimeMode", "version", "configVersion",
+        "defaultConfig", "schema"
+      ],
+      "properties": {
+        "type": { "$ref": "#/definitions/id" },
+        "category": { "type": "string", "minLength": 1 },
+        "labelKey": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "icon": { "type": "string" },
+        "preview": { "type": "string" },
+        "isContainer": { "type": "boolean" },
+        "runtimeMode": {
+          "enum": ["storefront-runtime", "preview-only", "admin-only"]
+        },
+        "storefrontLayout": {
+          "enum": ["contained", "full-bleed", "raw"]
+        },
+        "version": { "$ref": "#/definitions/semver" },
+        "configVersion": { "type": "integer", "minimum": 1 },
+        "defaultConfig": { "type": "object" },
+        "schema": { "$ref": "#/definitions/configSchema" },
+        "dataRequirements": {
+          "type": "object",
+          "properties": {
+            "categories": { "$ref": "#/definitions/categoryRequirement" },
+            "products": { "$ref": "#/definitions/productRequirement" }
+          },
+          "additionalProperties": false
+        },
+        "extensions": { "$ref": "#/definitions/extensions" }
+      },
+      "anyOf": [
+        { "required": ["label"] },
+        { "required": ["labelKey"] }
+      ],
+      "additionalProperties": false
+    },
+    "field": {
+      "type": "object",
+      "required": ["id", "displayLabel", "type"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "key": { "type": "string" },
+        "displayLabel": { "type": "string", "minLength": 1 },
+        "type": {
+          "enum": ["text", "textarea", "number", "boolean", "select", "richtext", "media", "date"]
+        },
+        "unit": { "type": "string" },
+        "required": { "type": "boolean" },
+        "placeholder": { "type": "string" },
+        "description": { "type": "string" },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["value"],
+            "properties": {
+              "value": { "type": "string" },
+              "label": { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "defaultValue": {},
+        "multiple": { "type": "boolean" },
+        "accept": { "type": "array", "items": { "type": "string" } },
+        "validation": { "type": "object" },
+        "ownership": { "enum": ["parent", "variant", "both"] },
+        "overrideable": { "type": "boolean" },
+        "primaryVariantSelector": { "type": "boolean" },
+        "display": { "type": "object" },
+        "search": { "type": "object" },
+        "ai": { "type": "object" },
+        "import": { "type": "object" },
+        "variant": { "type": "object" },
+        "status": { "enum": ["active", "deprecated", "hidden"] },
+        "ui": { "type": "object" },
+        "rendererKey": { "$ref": "#/definitions/id" },
+        "rendererConfig": { "type": "object" },
+        "storefront": {
+          "type": "object",
+          "properties": {
+            "zone": { "type": "string" },
+            "sectionId": { "$ref": "#/definitions/id" },
+            "order": { "type": "integer" }
+          },
+          "additionalProperties": false
+        },
+        "extensions": { "$ref": "#/definitions/extensions" }
+      },
+      "additionalProperties": false
+    },
+    "catalogMetadata": {
+      "type": "object",
+      "required": ["productFields"],
+      "properties": {
+        "productType": {
+          "type": "object",
+          "required": ["key", "displayLabel"],
+          "properties": {
+            "key": { "$ref": "#/definitions/id" },
+            "displayLabel": { "type": "string", "minLength": 1 },
+            "description": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "productFields": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/definitions/field" }
+        },
+        "layoutSections": { "type": "array" },
+        "variantConfig": { "type": "object" },
+        "extensions": { "$ref": "#/definitions/extensions" }
+      },
+      "additionalProperties": false
+    },
+    "base": {
+      "type": "object",
+      "required": [
+        "manifestSchemaVersion", "id", "name", "version", "platformApiVersion",
+        "minRunnerVersion", "entry", "hostService", "capabilities", "requestedPermissions"
+      ],
+      "properties": {
+        "manifestSchemaVersion": { "const": "1.0" },
+        "id": { "$ref": "#/definitions/id" },
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "version": { "$ref": "#/definitions/semver" },
+        "platformApiVersion": { "$ref": "#/definitions/semver" },
+        "minRunnerVersion": { "$ref": "#/definitions/semver" },
+        "entry": {
+          "type": "string",
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\)[a-zA-Z0-9._/-]+$"
+        },
+        "hostService": { "enum": ["cms-service", "catalog-service"] },
+        "capabilities": { "type": "array", "minItems": 1, "uniqueItems": true },
+        "requestedPermissions": { "$ref": "#/definitions/permissions" },
+        "config": { "type": "object" },
+        "configSchema": { "$ref": "#/definitions/configSchema" },
+        "author": {
+          "type": "object",
+          "required": ["name"],
+          "properties": {
+            "name": { "type": "string", "minLength": 1 },
+            "email": { "type": "string", "minLength": 1 },
+            "url": { "type": "string", "minLength": 1 }
+          },
+          "additionalProperties": false
+        },
+        "extensions": { "$ref": "#/definitions/extensions" }
+      }
+    },
+    "blockProvider": {
+      "allOf": [
+        { "$ref": "#/definitions/base" },
+        {
+          "type": "object",
+          "required": ["blockMetadata"],
+          "properties": {
+            "manifestSchemaVersion": {},
+            "id": {},
+            "name": {},
+            "description": {},
+            "version": {},
+            "platformApiVersion": {},
+            "minRunnerVersion": {},
+            "entry": {},
+            "hostService": { "const": "cms-service" },
+            "capabilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^block-provider(?::[a-z0-9][a-z0-9._-]*)?@v1$"
+              }
+            },
+            "requestedPermissions": {},
+            "config": {},
+            "configSchema": {},
+            "author": {},
+            "extensions": {},
+            "blockMetadata": { "$ref": "#/definitions/blockMetadata" }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "catalogFieldProvider": {
+      "allOf": [
+        { "$ref": "#/definitions/base" },
+        {
+          "type": "object",
+          "required": ["catalogMetadata"],
+          "properties": {
+            "manifestSchemaVersion": {},
+            "id": {},
+            "name": {},
+            "description": {},
+            "version": {},
+            "platformApiVersion": {},
+            "minRunnerVersion": {},
+            "entry": {},
+            "hostService": { "const": "catalog-service" },
+            "capabilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^catalog-field-provider(?::[a-z0-9][a-z0-9._-]*)?@v1$"
+              }
+            },
+            "requestedPermissions": {},
+            "config": {},
+            "configSchema": {},
+            "author": {},
+            "extensions": {},
+            "catalogMetadata": { "$ref": "#/definitions/catalogMetadata" }
+          },
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://emporion.dev/schemas/plugin-manifest.v2.schema.json",
+  "title": "Emporion Plugin Manifest v2",
+  "type": "object",
+  "required": ["manifestSchemaVersion", "id", "name", "version", "platformApiVersion", "minRunnerVersion", "contributions"],
+  "additionalProperties": false,
+  "properties": {
+    "manifestSchemaVersion": { "const": "2.0" },
+    "id": { "$ref": "plugin-manifest.v1.schema.json#/definitions/id" },
+    "name": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "version": { "$ref": "plugin-manifest.v1.schema.json#/definitions/semver" },
+    "platformApiVersion": { "$ref": "plugin-manifest.v1.schema.json#/definitions/semver" },
+    "minRunnerVersion": { "$ref": "plugin-manifest.v1.schema.json#/definitions/semver" },
+    "author": { "$ref": "plugin-manifest.v1.schema.json#/definitions/base/properties/author" },
+    "extensions": { "$ref": "plugin-manifest.v1.schema.json#/definitions/extensions" },
+    "contributions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["id", "contract", "entry", "requestedPermissions", "blockMetadata"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "plugin-manifest.v1.schema.json#/definitions/id" },
+              "contract": { "const": "block-provider@v1" },
+              "entry": {
+                "allOf": [
+                  { "$ref": "plugin-manifest.v1.schema.json#/definitions/base/properties/entry" },
+                  { "pattern": "^(?!.*(?:^|/)manifest\\.json$)(?!.*(?:^|/)\\.(?:/|$))[^/]+(?:/[^/]+)*$" }
+                ]
+              },
+              "requestedPermissions": { "$ref": "plugin-manifest.v1.schema.json#/definitions/permissions" },
+              "blockMetadata": {
+                "allOf": [
+                  { "$ref": "plugin-manifest.v1.schema.json#/definitions/blockMetadata" },
+                  { "properties": { "type": { "maxLength": 120 } } }
+                ]
+              }
+            },
+            "allOf": [
+              {
+                "if": { "properties": { "blockMetadata": { "required": ["dataRequirements"], "properties": { "dataRequirements": { "required": ["categories"] } } } } },
+                "then": { "properties": { "requestedPermissions": { "properties": { "data": { "contains": { "const": "read:catalog.categories" } } } } } }
+              },
+              {
+                "if": { "properties": { "blockMetadata": { "required": ["dataRequirements"], "properties": { "dataRequirements": { "required": ["products"] } } } } },
+                "then": { "properties": { "requestedPermissions": { "properties": { "data": { "contains": { "const": "read:catalog.products" } } } } } }
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "required": ["id", "contract", "catalogMetadata"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "plugin-manifest.v1.schema.json#/definitions/id" },
+              "contract": { "const": "catalog-field-provider@v1" },
+              "catalogMetadata": { "$ref": "plugin-manifest.v1.schema.json#/definitions/catalogMetadata" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["id", "contract", "entry", "supportedPositions", "defaultPosition"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "plugin-manifest.v1.schema.json#/definitions/id" },
+              "contract": { "const": "storefront-extension@v1" },
+              "entry": {
+                "allOf": [
+                  { "$ref": "plugin-manifest.v1.schema.json#/definitions/base/properties/entry" },
+                  { "pattern": "^(?!.*(?:^|/)manifest\\.json$)(?!.*(?:^|/)\\.(?:/|$))[^/]+(?:/[^/]+)*$" }
+                ]
+              },
+              "supportedPositions": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": { "enum": ["bottom-right", "bottom-left", "top-right", "top-left"] }
+              },
+              "defaultPosition": { "enum": ["bottom-right", "bottom-left", "top-right", "top-left"] }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["id", "contract", "sidebar", "settingsPage"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "plugin-manifest.v1.schema.json#/definitions/id" },
+              "contract": { "const": "admin-extension@v1" },
+              "sidebar": {
+                "type": "object",
+                "required": ["title", "icon"],
+                "additionalProperties": false,
+                "properties": {
+                  "title": { "type": "string", "minLength": 1 },
+                  "icon": { "enum": ["brand-whatsapp", "message-circle", "settings", "puzzle", "megaphone", "phone", "shopping-bag", "circle-help"] },
+                  "group": { "const": "extensions" },
+                  "order": { "type": "integer" }
+                }
+              },
+              "settingsPage": {
+                "type": "object",
+                "required": ["schema", "publicProperties"],
+                "additionalProperties": false,
+                "properties": {
+                  "title": { "type": "string" },
+                  "schema": { "$ref": "plugin-manifest.v1.schema.json#/definitions/configSchema" },
+                  "publicProperties": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

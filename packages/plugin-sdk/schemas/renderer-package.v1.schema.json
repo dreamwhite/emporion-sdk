@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://emporion.dev/schemas/renderer-package.v1.schema.json",
+  "title": "Emporion Renderer Package v1",
+  "type": "object",
+  "required": [
+    "formatVersion", "type", "rendererKey", "name", "description", "version",
+    "entry", "supportedFieldTypes", "surfaces"
+  ],
+  "properties": {
+    "formatVersion": { "const": "1.0" },
+    "type": { "const": "renderer-package" },
+    "rendererKey": { "type": "string", "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$" },
+    "name": { "type": "string", "minLength": 1 },
+    "description": { "type": "string", "minLength": 1 },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "entry": {
+      "type": "string",
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\)[a-zA-Z0-9._/-]+$"
+    },
+    "supportedFieldTypes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": ["text", "textarea", "number", "boolean", "select"]
+      }
+    },
+    "controlsFieldType": { "type": "boolean" },
+    "defaultFieldType": {
+      "enum": ["text", "textarea", "number", "boolean", "select"]
+    },
+    "author": { "type": "string" },
+    "icon": { "type": "string" },
+    "surfaces": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "enum": ["admin", "storefront", "both"] }
+    },
+    "extensions": { "type": "object" }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": { "controlsFieldType": { "const": true } },
+        "required": ["controlsFieldType"]
+      },
+      "then": { "required": ["defaultFieldType"] }
+    }
+  ]
+}

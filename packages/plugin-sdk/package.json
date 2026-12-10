@@ -1,0 +1,103 @@
+{
+  "name": "@emporion/plugin-sdk",
+  "version": "1.0.0",
+  "description": "Portable Emporion plugin contracts, schemas, validators, and browser-safe runtime helpers.",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json && tsc-alias -p tsconfig.json --resolve-full-paths --resolve-full-extension .js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "tsx --test src/**/*.test.ts",
+    "lint": "pnpm run typecheck"
+  },
+  "main": "dist/index.js",
+  "exports": {
+    ".": {
+      "development": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./types": {
+      "development": "./src/types.ts",
+      "types": "./dist/types.d.ts",
+      "import": "./dist/types.js",
+      "default": "./dist/types.js"
+    },
+    "./manifest": {
+      "development": "./src/manifest.ts",
+      "types": "./dist/manifest.d.ts",
+      "import": "./dist/manifest.js",
+      "default": "./dist/manifest.js"
+    },
+    "./block-contract": {
+      "development": "./src/blockContract.ts",
+      "types": "./dist/blockContract.d.ts",
+      "import": "./dist/blockContract.js",
+      "default": "./dist/blockContract.js"
+    },
+    "./renderer-runtime": {
+      "development": "./src/rendererRuntime.ts",
+      "types": "./dist/rendererRuntime.d.ts",
+      "import": "./dist/rendererRuntime.js",
+      "default": "./dist/rendererRuntime.js"
+    },
+    "./browser": {
+      "development": "./src/browser.ts",
+      "types": "./dist/browser.d.ts",
+      "import": "./dist/browser.js",
+      "default": "./dist/browser.js"
+    },
+    "./html-policy": {
+      "development": "./src/htmlPolicy.ts",
+      "types": "./dist/htmlPolicy.d.ts",
+      "import": "./dist/htmlPolicy.js",
+      "default": "./dist/htmlPolicy.js"
+    },
+    "./html-policy/fixtures": {
+      "development": "./src/htmlPolicyFixtures.ts",
+      "types": "./dist/htmlPolicyFixtures.d.ts",
+      "import": "./dist/htmlPolicyFixtures.js",
+      "default": "./dist/htmlPolicyFixtures.js"
+    },
+    "./schemas/*": {
+      "default": "./schemas/*"
+    }
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dreamwhite/emporion-sdk.git",
+    "directory": "packages/plugin-sdk"
+  },
+  "homepage": "https://github.com/dreamwhite/emporion-sdk#readme",
+  "bugs": {
+    "url": "https://github.com/dreamwhite/emporion-sdk/issues"
+  },
+  "keywords": [
+    "emporion",
+    "plugin",
+    "sdk",
+    "manifest",
+    "storefront-extension",
+    "admin-extension"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.2",
+    "ajv": "8.20.0",
+    "tsc-alias": "^1.9.5",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "!dist/**/*.map",
+    "schemas",
+    "README.md",
+    "LICENSE"
+  ]
+}

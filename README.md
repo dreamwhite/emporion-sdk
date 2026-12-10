@@ -1,87 +1,114 @@
-# Stackify Plugin SDK
+# Emporion Plugin SDK
 
-TypeScript SDK for Stackify plugin authors and host services.
+Public contracts and contributor tooling for Emporion plugins.
 
-This package centralizes plugin manifest contracts and validation logic so provider development is consistent across services (CMS blocks, catalog fields, frontend i18n, and more).
+This repository is intentionally independent from Emporion Core. It contains
+the APIs a plugin author needs to declare, validate, build, test, and package a
+plugin. It does not contain the Core services, production authorization,
+MongoDB models, internal HTTP routes, deployment code, or the production
+runtime sandbox.
 
-## Why this SDK exists
+## Packages
 
-- Avoid duplicated manifest schemas in each service.
-- Give plugin authors stable types and validation helpers.
-- Keep compatibility contracts explicit and versioned.
+| Package | Purpose |
+| --- | --- |
+| `@emporion/plugin-sdk` | Types, manifest schemas, validators, builders, runtime contracts, and HTML policy. |
+| `@emporion/plugin-cli` | Scaffold, build, validate, inspect, and deterministic package workflows. |
+| `@emporion/plugin-testkit` | Local renderer execution, fixtures, snapshots, limits, and package checks. |
+
+## Supported contracts
+
+- `block-provider@v1`
+- `catalog-field-provider@v1`
+- `storefront-extension@v1`
+- `admin-extension@v1`
+- manifest schema `1.0` and composable manifest schema `2.0`
+- Product Type packages `formatVersion: "1.0"`
+- renderer packages `formatVersion: "1.0"`
+
+The contract version is part of the artifact identity. A plugin using
+`storefront-extension@v1` remains compatible with a Core release that supports
+that contract; new optional metadata must not change the meaning of existing
+fields.
 
 ## Install
 
-From this private repository:
-
 ```bash
-pnpm add github:dreamwhite/Stackify-SDK
+pnpm add @emporion/plugin-sdk
+pnpm add -D @emporion/plugin-cli @emporion/plugin-testkit
 ```
 
-If published later:
+The CLI can then be invoked with:
 
 ```bash
-pnpm add @stackify/plugin-sdk
+pnpm exec emporion create block --id featured-products
+pnpm exec emporion validate ./featured-products
+pnpm exec emporion build ./featured-products
+pnpm exec emporion pack ./featured-products
 ```
 
-## Core exports
+## A composable extension manifest
 
-- `@stackify/plugin-sdk`
-- `@stackify/plugin-sdk/types`
-- `@stackify/plugin-sdk/manifest`
-
-## Quick start
-
-```ts
-import { validatePluginManifest } from '@stackify/plugin-sdk/manifest';
-
-const result = validatePluginManifest({
-	id: 'promo-banner-block',
-	name: 'Promo Banner Block',
-	version: '1.0.0',
-	entry: 'index.js',
-	capabilities: ['block-provider'],
-	requestedPermissions: {
-		externalHosts: [],
-		data: ['read:pages'],
-	},
-	blockMetadata: {
-		type: 'hero',
-		category: 'layout',
-	},
-});
-
-if (!result.valid) {
-	throw new Error(result.errors.join('; '));
+```json
+{
+  "manifestSchemaVersion": "2.0",
+  "id": "whatsapp",
+  "name": "WhatsApp",
+  "version": "1.0.0",
+  "platformApiVersion": "1.0.0",
+  "minRunnerVersion": "1.0.0",
+  "contributions": [
+    {
+      "id": "floating-button",
+      "contract": "storefront-extension@v1",
+      "entry": "runtime/whatsapp.cjs",
+      "supportedPositions": ["bottom-right", "bottom-left", "top-right", "top-left"],
+      "defaultPosition": "bottom-right"
+    },
+    {
+      "id": "settings",
+      "contract": "admin-extension@v1",
+      "sidebar": {
+        "title": "WhatsApp",
+        "icon": "brand-whatsapp",
+        "group": "extensions",
+        "order": 30
+      },
+      "settingsPage": {
+        "title": "WhatsApp settings",
+        "schema": { "type": "object", "properties": {} },
+        "publicProperties": ["visible", "destination", "message", "label", "position"]
+      }
+    }
+  ]
 }
-
-console.log(result.normalized?.hostService); // cms-service
 ```
 
-## Included contracts
+The host validates the complete manifest, authorizes requested permissions,
+stores configuration privately, and exposes only the declared
+`publicProperties` to the storefront. A plugin cannot grant itself access by
+declaring a sidebar item or a public property.
 
-- `PluginManifest`
-- `PluginPermissions`
-- `BlockMetadata`
-- `CatalogMetadata`
-- Block and catalog field enums/types
+## Documentation
 
-## Docs
-
-- [Usage](docs/USAGE.md)
-- [Migration](docs/MIGRATION.md)
-- [Example manifest](examples/block-provider/manifest.json)
+- [Contract reference](docs/CONTRACTS.md)
+- [Contributor guide](docs/CONTRIBUTING.md)
+- [Security model](docs/SECURITY.md)
+- [Migration and compatibility](docs/MIGRATING.md)
+- [Release policy](docs/RELEASING.md)
+- [CLI guide](packages/plugin-cli/README.md)
+- [Testkit guide](packages/plugin-testkit/README.md)
 
 ## Development
 
 ```bash
-pnpm install
-pnpm build
-pnpm test
+corepack enable
+pnpm install --frozen-lockfile
+pnpm qa
 ```
 
-## Versioning strategy
+`pnpm qa` runs typechecking, package tests, and builds all public packages.
 
-- Use semver on manifest contract changes.
-- Breaking contract changes require major version bumps.
-- Non-breaking validation improvements go in minor/patch releases.
+## License
+
+MIT. See [LICENSE](LICENSE).

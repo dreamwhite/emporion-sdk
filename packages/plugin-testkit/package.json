@@ -1,0 +1,58 @@
+{
+  "name": "@emporion/plugin-testkit",
+  "version": "1.0.0",
+  "description": "Local contributor test utilities for Emporion plugin runtimes.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "!dist/**/*.map",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && tsc-alias -p tsconfig.json --resolve-full-paths --resolve-full-extension .js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "tsx --test src/**/*.test.ts",
+    "lint": "pnpm run typecheck"
+  },
+  "dependencies": {
+    "@emporion/plugin-sdk": "workspace:*",
+    "adm-zip": "^0.6.1"
+  },
+  "devDependencies": {
+    "@emporion/plugin-sdk": "workspace:*",
+    "@types/adm-zip": "^0.5.7",
+    "@types/node": "^26.6.2",
+    "tsc-alias": "^1.9.5",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dreamwhite/emporion-sdk.git",
+    "directory": "packages/plugin-testkit"
+  },
+  "homepage": "https://github.com/dreamwhite/emporion-sdk#readme",
+  "bugs": {
+    "url": "https://github.com/dreamwhite/emporion-sdk/issues"
+  },
+  "keywords": [
+    "emporion",
+    "plugin",
+    "testkit",
+    "runtime"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

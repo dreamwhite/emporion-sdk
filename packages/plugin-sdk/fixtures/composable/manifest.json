@@ -1,0 +1,34 @@
+{
+  "manifestSchemaVersion": "2.0",
+  "id": "composable",
+  "name": "Composable fixture",
+  "version": "1.0.0",
+  "platformApiVersion": "1.0.0",
+  "minRunnerVersion": "1.0.0",
+  "contributions": [
+    {
+      "id": "banner",
+      "contract": "block-provider@v1",
+      "entry": "runtime/banner.cjs",
+      "requestedPermissions": { "externalHosts": [], "data": [] },
+      "blockMetadata": {
+        "type": "fixture-banner",
+        "label": "Fixture banner",
+        "category": "content",
+        "runtimeMode": "storefront-runtime",
+        "version": "1.0.0",
+        "configVersion": 1,
+        "defaultConfig": { "title": "Fixture" },
+        "schema": { "type": "object", "properties": { "title": { "type": "string" } } }
+      }
+    },
+    {
+      "id": "fields",
+      "contract": "catalog-field-provider@v1",
+      "catalogMetadata": {
+        "productType": { "key": "fixture-type", "displayLabel": "Fixture type" },
+        "productFields": [{ "id": "material", "displayLabel": "Material", "type": "text" }]
+      }
+    }
+  ]
+}

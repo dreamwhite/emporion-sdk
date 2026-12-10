@@ -1,0 +1,93 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://emporion.dev/schemas/product-type-definition.v1.schema.json",
+  "title": "Emporion Product Type Definition v1",
+  "type": "object",
+  "required": ["key", "displayLabel", "version", "fields", "layoutSections"],
+  "properties": {
+    "key": { "type": "string", "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$" },
+    "displayLabel": { "type": "string", "minLength": 1 },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "description": { "type": "string" },
+    "language": { "type": "string" },
+    "fields": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "displayLabel", "type"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$" },
+          "key": { "type": "string" },
+          "displayLabel": { "type": "string", "minLength": 1 },
+          "type": { "enum": ["text", "textarea", "number", "boolean", "select", "richtext", "media", "date"] },
+          "unit": { "type": "string" },
+          "required": { "type": "boolean" },
+          "placeholder": { "type": "string" },
+          "description": { "type": "string" },
+          "options": { "type": "array" },
+          "defaultValue": {},
+          "multiple": { "type": "boolean" },
+          "accept": { "type": "array", "items": { "type": "string" } },
+          "ownership": { "enum": ["parent", "variant", "both"] },
+          "overrideable": { "type": "boolean" },
+          "primaryVariantSelector": { "type": "boolean" },
+          "display": { "type": "object" },
+          "search": { "type": "object" },
+          "ai": { "type": "object" },
+          "import": { "type": "object" },
+          "variant": { "type": "object" },
+          "status": { "enum": ["active", "deprecated", "hidden"] },
+          "ui": { "type": "object" },
+          "rendererKey": { "type": "string" },
+          "rendererConfig": { "type": "object" },
+          "storefront": {
+            "type": "object",
+            "properties": {
+              "zone": { "type": "string" },
+              "sectionId": { "type": "string" },
+              "order": { "type": "integer" }
+            },
+            "additionalProperties": false
+          },
+          "extensions": { "type": "object" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "layoutSections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "zone", "layoutType", "order"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string", "minLength": 1 },
+          "zone": { "enum": ["summary", "highlights", "specs", "details", "sidebar", "documents"] },
+          "layoutType": { "enum": ["stack", "spec-table", "accordion", "rich-text", "two-column", "grid", "list"] },
+          "order": { "type": "integer" },
+          "visibility": {
+            "type": "object",
+            "properties": {
+              "collapsible": { "type": "boolean" },
+              "defaultExpanded": { "type": "boolean" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "variantConfig": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "attributes": { "type": "array", "items": { "type": "string" } },
+        "optionLabels": { "type": "object", "additionalProperties": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "extensions": { "type": "object" }
+  },
+  "additionalProperties": false
+}
